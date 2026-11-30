@@ -139,3 +139,12 @@ Weeks 7–12: continue forward observation. Only consider a tiny manual cash pil
 5. Missing controls to add: corporate actions and delistings, point-in-time stock selection, ETF distributions, whole-account (not per-stock) uncertainty by day, idle cash, Sandbox capital rescaled from Rs 1 crore to the real amount.
 6. Stop: expanding strategies, vendor copying, pattern accumulation (the framework keeps only the spec's patterns), return-target-driven sizing.
 7. Pilot gate (Astra): only after research gates pass and 20 consecutive clean sessions: Rs 50 a trade, Rs 150 a day, Rs 500 cumulative stop, manual.
+
+## Round 4: the app's own Portfolio Backtester on a plain ETF mix (30 Nov 2026, read-only, run in the owner's signed-in Chrome)
+60 percent NIFTYBEES and 40 percent GOLDBEES, never rebalanced (so no trading costs), benchmark Nifty 50, price-only returns (no dividends, no tax), data source Broker API:
+| Window | Total return | CAGR (benchmark Nifty) | Max drawdown | Sharpe | Sortino |
+| --- | --- | --- | --- | --- | --- |
+| 30 Nov 2021 to 30 Nov 2026 | 95.6 percent | 14.6 percent (8.9) | -19.2 percent | 1.17 | 1.67 |
+| 1 Jan 2015 to 30 Nov 2026 (the earliest the tool holds) | 278.8 percent | 12.1 percent (10.2) | -23.6 percent | 1.09 | 1.55 |
+Reading: a do-nothing 60/40 equity and gold hold beat everything built in this project (the ETF rotation rules at 6.8 percent, the spread rules, the vendor copies) and beat Nifty, with a smaller fall than Nifty. Caveats, plainly: the window includes a strong gold run (2024 to 2026) that may not repeat; returns are price-only, before tax and before the cost of rebalancing; a 24 percent fall is a real possibility. It supports a planning range of about 8 to 12 percent a year for a passive equity-and-gold base, above Astra's 6 to 10 percent but with the same drawdown warning; it does NOT support 30 percent. The app's own Algos page agrees on the active side: Zen, Mirror Zen, Calm Condor and Morning Gap Fade all lost after costs in its tests.
+Next with the app's tools: the SIP Backtester (monthly buys, XIRR) for the passive-income path, and the Portfolio Analyzer once real holdings exist.
