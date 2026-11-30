@@ -43,15 +43,16 @@ def month_starts(first: date, last: date):
         day = nxt
 
 
-def fetch_symbol(history, symbol: str, last: date) -> int:
-    out = DATA_REPO / "equity_1m" / f"{symbol}.csv.gz"
+def fetch_symbol(history, symbol: str, last: date, exchange: str = "NSE") -> int:
+    folder = "equity_1m" if exchange == "NSE" else "index_1m"
+    out = DATA_REPO / folder / f"{symbol}.csv.gz"
     out.parent.mkdir(parents=True, exist_ok=True)
     have = pd.read_csv(out, parse_dates=["timestamp"]) if out.exists() else pd.DataFrame()
     start = (have["timestamp"].max().date() + timedelta(days=1)) if len(have) else FIRST_DAY
     frames = [have] if len(have) else []
     for a, b in month_starts(start, last):
         try:
-            df = history(symbol, "NSE", "1m", a.isoformat(), b.isoformat())
+            df = history(symbol, exchange, "1m", a.isoformat(), b.isoformat())
         except Exception:
             logger.exception("History failed for %s %s to %s", symbol, a, b)
             continue
@@ -78,10 +79,11 @@ def main() -> int:
         print("UPSTOX_ANALYTICS_TOKEN is not set for this Windows user.")
         return 1
     history = oc.default_history(token)
-    symbols = [s.upper() for s in sys.argv[1:]] or list(SYMBOLS)
+    # SYMBOL or SYMBOL:EXCHANGE (for example BANKNIFTY:NSE_INDEX); the default exchange is NSE
+    items = [a.upper().partition(":") for a in sys.argv[1:]] or [(s, "", "") for s in SYMBOLS]
     last = date.today() - timedelta(days=1)
-    for symbol in symbols:
-        count = fetch_symbol(history, symbol, last)
+    for symbol, _, exch in items:
+        count = fetch_symbol(history, symbol, last, exch or "NSE")
         print(f"{symbol}: {count} rows")
     return 0
 
