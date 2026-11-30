@@ -27,6 +27,13 @@ owner's; this file states the evidence and a recommendation.
 
 | 3 | 27 Nov 10:16 | none | ENTRY FAILED: the hedge bought at 83.40, the limit sell of the sold call (163.55) did not fill and was cancelled by the bot's timeout; flattened by hand at 13:02, hedge sold at 39.65 | not booked in trades.csv; the stranded hedge cost 43.75 points, about Rs -2,844 before charges |
 
+| 4 | 30 Nov 10:16 | none | ENTRY FAILED: the hedge limit buy (44.65, the ask) did not fill and was cancelled; nothing was open | no trade, no cost |
+
+Cause of both failed entries (27 and 30 Nov), found 30 Nov: limit orders at the bid/ask touch do not fill in Sandbox when the
+last traded price is outside the touch. Fixed 30 Nov (marketable limits: sell at the lower of bid and last, buy at the
+higher of ask and last), plus an optional automatic unwind of a lone hedge. Both count as execution failures for the
+owner's "no machinery failure" condition; the fix is tested and the counted bot runs it from the next entry.
+
 Machinery event, 27 Nov: the safety design worked (alert at 10:17, nothing re-sent, state flagged) but the lone hedge sat
 open for 2 hours 45 minutes because the owner was away; a live run would have carried a one-sided long call for the same
 time. Counts as an execution failure for the owner's "no machinery failure" condition. Lesson to decide: should the bot
