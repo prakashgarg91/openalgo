@@ -46,3 +46,21 @@ Search the window, the gate level or any other setting; touch the frozen rule or
 
 One worker job (GLM 5.3 Flash) to add the skip to the stress replay, one run. The trial count rises to about 362.
 Risk: low. The chance of a lucky false find on a half-sample is real; step 1 is a stop sign only, never a pass.
+
+## Result (30 November 2026): stop sign NOT MET, so step 2 (forward shadow ledger) is allowed; this is NOT a pass
+
+One run (trial 362), six timing settings, same 388 gated trades split by the calm rule:
+
+| Run | Gated net (realistic) | Gated + calm skip: trades, net, per trade, t | Deepest fall gated -> calm skip | Calm-skipped trades |
+| --- | --- | --- | --- | --- |
+| base | 1,71,325 | 164, 76,713, 468, 1.76 | 43,723 -> 20,870 | 224, net 94,612 |
+| e_all (all timing together) | 1,16,092 | 164, 69,991, 427, 1.57 | 51,947 -> 20,617 | 224, net 46,102 |
+| c intrabar stop | 1,01,539 | 164, 66,015, 403, 1.48 | 51,871 -> 21,507 | 224, net 35,524 |
+
+Reading: the stop sign (calm-skip e_all no better than the frozen rule on BOTH net rupees and per trade) is NOT MET,
+because per trade rises (Rs 427 against Rs 299) while net rupees fall (Rs 69,991 against Rs 1,16,092). The skip removes
+58 percent of the trades, and those trades were profitable on average (base Rs 94,612), so it gives up profit to cut
+the deepest fall by about half (Rs 20,600 against Rs 51,900). It is a smaller, calmer version of the same rule, not a
+better one: t falls (1.57 against 1.59, 1.76 against 2.47) because the sample is smaller. This is seen data; the
+idea earns only a forward shadow ledger, judged after 30 completed trades (about 4 to 5 months at about 6 trades a
+month) against the pre-set lines. The ledger is not built yet.
