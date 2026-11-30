@@ -5,5 +5,7 @@ rem 30 Nov 2026: the entry command always adds --auto-unwind (set below) so a lo
 cd /d "%~dp0..\..\.."
 if not exist log mkdir log
 set SSLKEYLOGFILE=
+set EXTRA=%2
+if /i "%1"=="entry" set EXTRA=--auto-unwind
 echo ==== %date% %time% %1 >> log\sandbox_bot_atm200.log
 uv run python scripts\algo_backtest\sandbox_bot_atm200.py %1 %EXTRA% >> log\sandbox_bot_atm200.log 2>&1
