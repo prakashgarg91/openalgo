@@ -1,4 +1,6 @@
-# DRAFT pre-registration: skip calm days in the 200-wide call credit spread (27 November 2026)
+# Pre-registration: skip calm days in the 200-wide call credit spread (frozen 30 November 2026)
+
+STATUS: FROZEN
 
 Status: DRAFT for the owner's yes. Nothing run, no trial counted yet. If approved, this file and its code are frozen
 by one commit; a defect found later may be fixed, but the re-run counts as a new trial.
@@ -14,8 +16,8 @@ improve the frozen 200-wide rule?
 ## The rule (identical to the frozen 200-wide rule plus one extra skip)
 
 All of services/algos/atm200_rule.py (width 200, VIX gate at 20, credit floor 5, target 31 percent, stop 250 percent,
-exit 15:00 next session, lot by expiry), PLUS: skip the day when the previous session's India VIX close is BELOW its
-median over the 60 sessions before it (previous sessions only; the median of the closes present). The 60-session
+exit 15:00 next session, lot by expiry), PLUS: skip the day when the previous session's India VIX close is BELOW the
+median of the 60 India VIX closes on the 60 sessions strictly before that previous session (fewer than 30 closes: no skip). The 60-session
 window is the one already used on 26 Nov and is not searched.
 
 ## The honest limit of past data
