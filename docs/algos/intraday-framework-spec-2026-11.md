@@ -86,3 +86,10 @@ Persistent state file per signal id (idle, signalled, entry_sent, filled, protec
 ## 15. Staged delivery and blocking unknowns
 Stage 1 this document. Stage 2: modular signal engine, config file, unit tests (signals on synthetic bars; causality tests). Stage 3: backtester and actual results or explicit data limits. Stage 4: Sandbox execution, reconciliation and mocked failure tests. Stage 5: deployment checklist with live disabled.
 Blocking unknowns to resolve before Stage 4: A2 MIS short, A3 stop orders in Sandbox, openalgo.ta signatures, tick size and lot data for each stock, and whether the Sandbox returns partial fills (cannot be tested in Sandbox; mocked).
+
+## 16. Additions from a real chart check (30 Nov 2026, BHEL 1-minute, in-app assistant output)
+- Regression test: on a series where +DI, -DI and ADX are clearly different (BHEL 10:38 had +DI 26.16, -DI 16.19, ADX 15.16), the wrapper must return each under
+  its own name; the assistant's own summary reported +DI as ADX. The order of the three arrays returned by openalgo.ta.adx is pinned by test, never assumed.
+- Conflict veto: if a bearish and a bullish reversal pattern (section 8) both complete within 6 completed 5-minute bars of each other, no entry on that stock until 6 bars after the later one (reason code conflict). On the 1-minute chart the same six minutes held a bearish harami, bearish engulfing, tweezer top, inverted hammer, morning star and three white soldiers.
+- With ADX near 15 (regime range if the 8-bar range is within 3 x ATR) and price between a supply zone (430.95 to 431.25) and a demand zone (428.20 to 428.50) with price in the middle, the framework's expected output is abstain (reason not_at_zone or no_room), not a trade.
+- The in-app OpenScript backtest panel defaults to commission 0 and slippage 0 ticks with capital Rs 1,00,000; any strategy built here declares MIS charges and 0.03 percent slippage in its strategy() line, and a result with zero costs is never quoted.
