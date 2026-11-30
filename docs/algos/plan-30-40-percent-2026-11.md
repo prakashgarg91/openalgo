@@ -102,3 +102,40 @@ Freeze the existing lookback, ranking and cash filter. Calculate signals after m
   at once (not wait for a person); alert; disable new entries. Test rejected, partial and late fills in December.
 - Process: stop variant searches and vendor-driven selection; keep the frozen spread in Sandbox; reconcile every real
   ETF fill and charge; withdraw nothing before actual tax liabilities are reserved.
+
+## Round 3 (GPT-6-Astra, 30 Nov 2026, 10:48): the 30 percent path with OpenAlgo's built-in tools, what is missing, and a 90-day plan
+
+Question sent: D:/tmp/astra-review/vibe.md (the owner's screenshots, OpenAlgo tools, our evidence). GPT-6.2 Astra is not offered on this ChatGPT plan through Codex or OpenAlgo; GPT-6-Astra is the newest reachable.
+
+1. The missing ingredient is a demonstrated edge, not another tool. Your 362 trials, stressed t of 1.59 and two losing forward trades do not establish one. The ETF’s 6.8% screening result also shows no advantage over its matched hold. I use today’s supplied figures; the older memory contains no validated results. Keep Rs 25,000 as the ETF candidate and Rs 7,000 as reserve. Do not simultaneously count that money as the intraday framework’s Rs 25,000.
+
+2. No defensible leverage-free allocation currently supports 30% annually. Illustrative arithmetic: 80% core earning 8% requires the remaining 20% to earn 118% to reach 30%. An equity-heavy momentum portfolio could reach 30% in a favourable year, but budget for a possible 30–50% drawdown as a stress assumption, not a measured forecast. Retain 6–10% nominal as a long-run planning assumption; first-year losses remain possible. Budget zero trading income until validated.
+
+3. At 6–10% net of trading costs, withdrawing 70% of profit gives monthly-equivalent amounts of Rs 350–583 on Rs 1 lakh, or Rs 1,750–2,917 on Rs 5 lakh. At an unproven 30%, these become Rs 1,750 and Rs 8,750. These calculations include your tax allocation: spendable income is lower. Returns will not arrive monthly. Withdrawing 70% leaves only 30% reinvested; even 30% returns grow retained capital by just 9%, before other deductions. Meaningful income sooner primarily requires additional savings. Automated intraday trading still requires supervision.
+
+4. Use OpenScript for the three frozen rules and chart-level diagnostics; Strategies for forward Sandbox execution; Historify for reproducible datasets and gap checks; Python for portfolio-wide research and shared risk controls. Use Flow for scheduling, alerts and operational checks, avoiding duplicate execution paths. Action Center supports supervised approval. Option tools explain exposure and liquidity; OI, Max Pain and GEX are not established signals. Use the assistant to draft explanations and test cases, never approve trades—its +DI/ADX mistake is sufficient reason for independent verification.
+
+5. Yes, the browser backtest is a quick rejection screen, conditionally. A critical discovery: published v0.8.1 documentation says attached stop/target brackets do not fill, and position-size changes can distort equity and drawdown. Verify your installed version with known test cases before trusting results. [OpenScript limitations](https://openalgo.in/script/integrate/backtesting-api)
+
+Replace zero costs with brokerage, statutory charges, bid–ask spread and adverse slippage; stress execution costs and delays. Use completed bars, next-tradable-price fills, adequate warmup and conservative ambiguous-bar exits. Your 100,000 one-minute bars cover approximately 267 regular sessions—not 2022–2026. Record actual coverage, versions and settings; validate survivors independently.
+
+6. Missing controls: point-in-time stock selection, corporate actions, delistings, ETF distributions, untouched holdouts, and uncertainty measured across correlated trading days. Eleven stocks do not mean eleven independent bets. Measure whole-account returns, idle cash, software costs and manual execution delays. Cap aggregate exposure and simultaneous risk. Rescale Sandbox’s crore to actual capital. Reconcile fills, rejected orders, restarts, stale prices and square-offs. Published runner documentation flags version-dependent differences in exits, warmup and position handling. [Deployment documentation](https://www.openalgo.in/script/strategies/sandbox-and-live)
+
+7. Days 1–14: freeze three rules, audit data, reproduce simple known trades across engines, and define portfolio limits. No-go on unexplained discrepancies.
+
+Weeks 3–6: run chronological holdouts and cost/timing stress; deploy unchanged survivors in Sandbox. Require positive net expectancy, robustness across periods and acceptable drawdown. Preserve the existing 3.8-bar requirement for the searched options family; correlated trades cannot inflate confidence.
+
+Weeks 7–12: continue forward observation. Only consider a tiny manual cash pilot after research gates pass and at least 20 consecutive sessions have no unresolved execution faults—this operational threshold does not prove profitability. Proposed pilot limits: Rs 50/trade, Rs 150/day, Rs 500 cumulative stop. Insufficient evidence means continue Sandbox.
+
+8. Stop expanding strategies, vendor copying, pattern accumulation and return-target-driven sizing. Stop treating Rs 500/day as a guaranteed loss ceiling. Keep zero live F&O lots until one lot’s stressed loss fits the budget; sizing feasibility still does not establish an edge.
+
+
+
+## Reconciled actions (Claude, 30 Nov 2026)
+1. The missing ingredient is a demonstrated edge, not another tool. Budget zero trading income until validated; planning range stays 6 to 10 percent nominal.
+2. Do not count the same Rs 25,000 twice (the ETF candidate and the intraday framework); the real cash is Rs 32,041. The intraday framework is Sandbox only; the first real money, if any, goes to the ETF core.
+3. Browser backtest: a quick rejection screen only, with declared costs and slippage. Verify the installed OpenScript version before use: published v0.8.1 notes say attached stop/target brackets do not fill and position-size changes can distort equity; 100,000 one-minute bars is about 267 sessions, not 2022 to 2026 (use our own harness for long windows). Record the actual coverage and version.
+4. Tool roles: OpenScript for the three frozen rules and chart diagnostics; Strategies for forward Sandbox runs; Historify for datasets and gap checks; Python for portfolio-wide research and shared risk limits; Flow for scheduling and alerts only; the in-app assistant for drafting, never for approving a trade.
+5. Missing controls to add: corporate actions and delistings, point-in-time stock selection, ETF distributions, whole-account (not per-stock) uncertainty by day, idle cash, Sandbox capital rescaled from Rs 1 crore to the real amount.
+6. Stop: expanding strategies, vendor copying, pattern accumulation (the framework keeps only the spec's patterns), return-target-driven sizing.
+7. Pilot gate (Astra): only after research gates pass and 20 consecutive clean sessions: Rs 50 a trade, Rs 150 a day, Rs 500 cumulative stop, manual.
