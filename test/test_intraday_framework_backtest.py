@@ -12,10 +12,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from services.algos.intraday import setups, signals
-from services.algos.intraday.config import FrameworkConfig
-from services.algos.intraday.setups import BUY, SELL, Signal
-from services.algos.intraday.sizing import DayState, entry_block_reason
+from services.algos.intraday_fw import setups, signals
+from services.algos.intraday_fw.config import FrameworkConfig
+from services.algos.intraday_fw.setups import BUY, SELL, Signal
+from services.algos.intraday_fw.sizing import DayState, entry_block_reason
 
 ROOT = Path(__file__).resolve().parents[1]
 _SPEC = importlib.util.spec_from_file_location(

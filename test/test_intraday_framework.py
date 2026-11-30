@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from services.algos.intraday import (
+from services.algos.intraday_fw import (
     indicators,
     patterns,
     regimes,
@@ -21,8 +21,8 @@ from services.algos.intraday import (
     sizing,
     structure,
 )
-from services.algos.intraday.config import FrameworkConfig
-from services.algos.intraday.setups import Candidate, Rejection, Signal
+from services.algos.intraday_fw.config import FrameworkConfig
+from services.algos.intraday_fw.setups import Candidate, Rejection, Signal
 
 CFG = FrameworkConfig()
 DAY = date(2026, 11, 30)

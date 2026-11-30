@@ -1,6 +1,6 @@
 """Backtester for the intraday framework (Stage 3 of docs/algos/intraday-framework-spec-2026-11.md).
 
-Drives the causal signal engine in services/algos/intraday over 1-minute history
+Drives the causal signal engine in services/algos/intraday_fw over 1-minute history
 the way a live loop would. At every completed 5-minute bar end inside the entry
 window it calls signals.scan with 1-minute bars cut at that time (nothing at or
 after the decision time is visible). The best ranked signal is filled at the open
@@ -46,9 +46,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from services.algos.intraday import indicators, setups, signals, sizing  # noqa: E402
-from services.algos.intraday.config import FrameworkConfig  # noqa: E402
-from services.algos.intraday.setups import BUY, SELL  # noqa: E402
+from services.algos.intraday_fw import indicators, setups, signals, sizing  # noqa: E402
+from services.algos.intraday_fw.config import FrameworkConfig  # noqa: E402
+from services.algos.intraday_fw.setups import BUY, SELL  # noqa: E402
 
 DATA_DIR = Path("D:/Github/openalgo-data/equity_1m")
 UNIVERSE = (
