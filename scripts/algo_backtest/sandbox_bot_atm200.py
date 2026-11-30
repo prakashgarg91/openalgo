@@ -11,9 +11,16 @@ Usage:
     uv run python scripts/algo_backtest/sandbox_bot_atm200.py check [--dry-run]   # every 5 minutes, 10:20 to 15:00
     uv run python scripts/algo_backtest/sandbox_bot_atm200.py status              # the recorded trade
     uv run python scripts/algo_backtest/sandbox_bot_atm200.py flatten --yes       # by hand, after a stuck trade
+    uv run python scripts/algo_backtest/sandbox_bot_atm200.py entry --auto-unwind  # also close a lone hedge at once
 
 flatten reads the account, buys back the call if it is held short and sells the hedge if it is held
 long, at market, in analyzer mode only. It books nothing to trades.csv.
+
+entry --auto-unwind closes a lone hedge without waiting for a person: when the sold call does not
+fill after its cancel, the bot settles that cancelled order against the order book first (a fill
+that raced the cancel is seen and the trade stands open), then sells what the account holds at
+market and books nothing to trades.csv. Without the flag the hedge is left for a person, as before.
+The flag works together with --drill.
 """
 
 import json
@@ -120,6 +127,7 @@ def main() -> int:
         print("Set OPENALGO_API_KEY to your OpenAlgo API key first.")
         return 1
     dry = "--dry-run" in sys.argv
+    auto_unwind = "--auto-unwind" in sys.argv
     now = datetime.now()
     if command == "entry" and not dry and "--force" not in sys.argv and not drill:
         if not (clock(10, 10) <= now.time() <= clock(10, 45)):
@@ -138,6 +146,7 @@ def main() -> int:
             strategy=strategy,
             alert_prefix=alert_prefix,
             strike_offset=strike_offset,
+            auto_unwind=auto_unwind,
         )
         try:
             if command == "flatten":

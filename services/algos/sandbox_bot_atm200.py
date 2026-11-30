@@ -69,6 +69,14 @@ LEDGER_STOP_MESSAGE = LEDGER_STOP_TEXT.format(venue=VENUE)
 FLATTEN_STATES = ("entering", "orphan_hedge", "short_bought_back", "open")
 FLATTENED = "flattened_by_person"
 FLATTEN_NOTE = "Closed by a person with the flatten command. Not written to trades.csv, so its result is not booked."
+#: The final state of a lone hedge the bot itself sold after the sold call did not fill
+#: (constructor flag ``auto_unwind``). Final like FLATTENED: in neither ACTIVE_ATM (a later day
+#: may enter again) nor FLATTEN_STATES (a flatten afterwards finds nothing to close).
+UNWOUND = "unwound_automatically"
+UNWIND_NOTE = (
+    "The sold call did not fill, so the bot sold the lone hedge at market. "
+    "Not written to trades.csv, so its result is not booked."
+)
 #: The 15:00 check on the session after entry is the last bar. A check up to 15:05 still counts.
 LAST_BAR = time(15, 0)
 LAST_BAR_GRACE_END = time(15, 5)
@@ -327,10 +335,12 @@ class ATM200Bot(sb.Bot):
         alert_prefix: str = PREFIX,
         venue: str = VENUE,
         strike_offset: int = 0,
+        auto_unwind: bool = False,
     ):
         # Set before the base constructor: the client wrapper and the alerts read them from here on.
         self.strategy, self.alert_prefix, self.venue = strategy, alert_prefix, venue
         self.strike_offset = strike_offset
+        self.auto_unwind = auto_unwind
         super().__init__(
             _StrategyClient(client, strategy),
             state_path,
@@ -680,6 +690,8 @@ class ATM200Bot(sb.Bot):
             raise
         if short is None:
             self._attention(state, sb.Unresolved(f"the sold call {sold_sym} did not fill"))
+            if self.auto_unwind:
+                return self._unwind_lone_hedge(state, short_id, now)
             return state
 
         credit = short.price - hedge.price
@@ -915,10 +927,17 @@ class ATM200Bot(sb.Bot):
         finally:
             self._context = None
 
-    def _flatten_now(self) -> dict:
+    def _close_held(self, status: str, note: str, stamp_key: str, held_key: str) -> dict | None:
+        """Close whatever the account holds in the two contracts at market, through the shared code.
+
+        The body a flatten by a person and the automatic unwind share: the account is read rather
+        than the recorded fills, the sold call is bought back if it is held short, then the hedge
+        is sold if it is held long. Returns None when the recorded status is not one a close acts
+        on. Nothing is written to trades.csv; the caller records the alert.
+        """
         state = self.state()
         if state.get("status") not in FLATTEN_STATES:
-            return {"status": state.get("status", "flat")}
+            return None
         sold, long = state["sold"], state["long"]
         held_sold, held_long = self._held(sold, self.strategy), self._held(long, self.strategy)
         if held_sold > 0 or held_long < 0:
@@ -960,18 +979,71 @@ class ATM200Bot(sb.Bot):
                 raise sb.Refused(f"The sale of {long} was not filled.")
 
         done = {k: v for k, v in state.items() if k not in ("needs_attention", "inflight")}
-        done.update(
-            status=FLATTENED,
-            note=FLATTEN_NOTE,
-            flattened_at=f"{datetime.now():%Y-%m-%d %H:%M}",
-            flatten_held={"sold": held_sold, "long": held_long},
-        )
+        done.update(status=status, note=note)
+        done[stamp_key] = f"{datetime.now():%Y-%m-%d %H:%M}"
+        done[held_key] = {"sold": held_sold, "long": held_long}
         if buy is not None:
             done["flatten_buyback_fill"] = buy.__dict__
         if sell is not None:
             done["flatten_sell_hedge_fill"] = sell.__dict__
         self.save(done)
+        return done
+
+    def _flatten_now(self) -> dict:
+        done = self._close_held(FLATTENED, FLATTEN_NOTE, "flattened_at", "flatten_held")
+        if done is None:
+            return {"status": self.state().get("status", "flat")}
         self.notify(
-            f"{self.alert_prefix} ATM 200: flattened {sold} / {long} by hand. Nothing was booked to trades.csv."
+            f"{self.alert_prefix} ATM 200: flattened {done['sold']} / {done['long']} by hand. "
+            "Nothing was booked to trades.csv."
+        )
+        return done
+
+    # automatic unwind of a lone hedge ---------------------------------------------------------
+    def _unwind_lone_hedge(self, state: dict, orderid: str, now: datetime) -> dict:
+        """Sell the lone hedge at once, when the sold call did not fill and ``auto_unwind`` is on.
+
+        The cancelled short goes back as the inflight record and is settled once more through the
+        reconcile first, because a fill that raced the cancel must be seen before anything is
+        sold: a short found filled leaves the trade open, and an order that cannot be settled
+        stays in the attention state with nothing sold. What the account then holds is closed the
+        way a flatten closes it; trades.csv is not written, and one alert carries the points lost
+        on the hedge.
+        """
+        # The reconcile reads the inflight record, so the cancelled short is put back as one; the
+        # orderid makes the match by id, not by send time.
+        self.save(
+            {
+                **self.state(),
+                "inflight": {
+                    "side": "SELL",
+                    "symbol": state["sold"],
+                    "quantity": state["quantity"],
+                    "sent_at": now_ist().isoformat(timespec="seconds"),
+                    "purpose": "entry_short",
+                    "orderid": orderid,
+                },
+            }
+        )
+        pending = self._reconcile(now, stop=False)
+        if pending is not None:
+            return pending
+        current = self.state()
+        if current.get("status") != "orphan_hedge":
+            # The reconcile found the short filled after all: the trade stands as it left it.
+            return current
+        self._context = "flatten"  # the same market closes a flatten sends, recorded the same way
+        try:
+            done = self._close_held(UNWOUND, UNWIND_NOTE, "unwound_at", "unwind_held")
+        finally:
+            self._context = None
+        if done is None:  # the state changed under the unwind, so nothing was closed
+            return self.state()
+        sale = done.get("flatten_sell_hedge_fill")
+        lost = float(done["hedge_fill"]["price"]) - float(sale["price"]) if sale else 0.0
+        self.notify(
+            f"{self.alert_prefix} ATM 200: the sold call did not fill, so the bot sold the lone "
+            f"hedge {done['long']}. Lost {lost:.2f} points on the hedge. Nothing was booked to "
+            "trades.csv."
         )
         return done
