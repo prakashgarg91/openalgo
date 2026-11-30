@@ -138,3 +138,27 @@ def test_after_an_unwind_nothing_is_placed_again_the_same_day(tmp_path):
         b.enter_spread(atm_test.EXPIRY, atm_test.NOW, set(), atm_test.FRESH_VIX)
     assert b.check_spread(atm_test.FOLLOW_UP, set()) == {"status": atm.UNWOUND}
     assert len(atm_test.placed(api)) == sent
+
+
+def test_limit_prices_are_widened_to_the_last_price_when_it_lies_outside_the_touch():
+    # Friday 27 Nov: last price below the bid, so a sell at the bid never filled. Monday 30 Nov: last price above the ask.
+    sell, buy = atm.marketable_prices(
+        {"bid": 163.55, "ask": 164.0, "ltp": 163.1}, {"bid": 44.0, "ask": 44.65, "ltp": 44.9}
+    )
+    assert sell == 163.1 and buy == 44.9
+
+
+def test_limit_prices_keep_the_touch_when_the_last_price_is_inside_it():
+    sell, buy = atm.marketable_prices(
+        {"bid": 163.55, "ask": 164.0, "ltp": 163.8}, {"bid": 44.0, "ask": 44.65, "ltp": 44.3}
+    )
+    assert sell == 163.55 and buy == 44.65
+
+
+def test_widened_prices_that_leave_no_credit_are_refused():
+    import pytest
+
+    with pytest.raises(sb.Refused):
+        atm.marketable_prices(
+            {"bid": 50.0, "ask": 51.0, "ltp": 40.0}, {"bid": 44.0, "ask": 45.0, "ltp": 46.0}
+        )

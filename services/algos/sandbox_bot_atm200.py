@@ -283,6 +283,29 @@ def vix_gate_input(today: date, latest: tuple[date, float] | None) -> tuple[floa
     return latest[1], ""
 
 
+def marketable_prices(sold_quote: dict, long_quote: dict) -> tuple[float, float]:
+    """The shared touch prices, widened to the last traded price when that lies outside the touch.
+
+    Sandbox fills a limit order against the last traded price. A sell limit at the bid does not fill when
+    the last price is below the bid, nor a buy limit at the ask when the last price is above the ask: the
+    27 Nov (sold call) and 30 Nov (hedge) entries both missed this way. Selling at the lower of the bid
+    and the last price, and buying at the higher of the ask and the last price, keeps both orders
+    marketable on a live exchange too, where they fill at the touch. The shared function still refuses
+    a spread that gives no credit.
+    """
+    sell, buy = sb.limit_prices(sold_quote, long_quote)
+    sold_last, long_last = _ltp(sold_quote), _ltp(long_quote)
+    if sold_last and sold_last > 0:
+        sell = min(sell, float(sold_last))
+    if long_last and long_last > 0:
+        buy = max(buy, float(long_last))
+    if sell - buy <= 0:
+        raise sb.Refused(
+            "The two options would not give a credit at today's prices, so no order was placed."
+        )
+    return sell, buy
+
+
 def _ltp(quote: dict) -> float | None:
     value = float(quote.get("ltp") or 0)
     return value if value > 0 else None
@@ -631,7 +654,7 @@ class ATM200Bot(sb.Bot):
         if decision.skipped_reason:
             return self._skip(today, expiry, decision.skipped_reason, note, dry_run)
         self._refuse_if_held(sold_sym, long_sym)
-        sell_at, buy_at = sb.limit_prices(sold_quote, long_quote)
+        sell_at, buy_at = marketable_prices(sold_quote, long_quote)
 
         qty = sb.lot_quantity(now)
         plan = {
