@@ -28,6 +28,9 @@ not producing enough signals; nothing is added and nothing is re-ordered.
 Window A only (3 Jan 2022 to 31 Dec 2024). Count qualified signals (signals.evaluate returning a Signal, one count per
 stock per day at most). Target: the MEDIAN across the 11 stocks of signals per stock per month lies between 1 and 3, and no
 single stock exceeds 6 a month. Count only; no rupee, return, win rate or stop/target outcome is computed in this step.
+Clarification written before calibration began (gap in the text above): the level chosen is the FIRST level whose median is
+at least 1 signal per stock per month. If that level overshoots (median above 3, or a stock above 6) it is still the chosen
+level and the overshoot is reported; no level is skipped or interpolated.
 
 ## Then the one profit run
 Freeze the chosen level in a commit. Run the backtest once on window B (2 Jan 2025 to 27 Nov 2026) with the existing harness
