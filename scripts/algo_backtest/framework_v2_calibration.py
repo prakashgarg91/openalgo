@@ -68,7 +68,8 @@ def per_month(hit: dict, symbols: list, days: list) -> dict:
     return {s: len(hit.get(s, ())) / months for s in symbols}
 
 
-def main() -> int:
+def main(argv: list | None = None) -> int:
+    only = [int(a) for a in (argv if argv is not None else sys.argv[1:])]
     symbols = list(bt.UNIVERSE)
     stocks = {}
     for sym in symbols:
@@ -79,6 +80,8 @@ def main() -> int:
     )
     print(f"window A trading days: {len(days)}")
     for i, (name, _) in enumerate(LADDER):
+        if only and i not in only:
+            continue
         cfg = level_config(i)
         hit = count_level(stocks, days, cfg)
         rate = per_month(hit, symbols, days)
