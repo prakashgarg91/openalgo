@@ -157,7 +157,7 @@ def bootstrap_ic(
     prediction: np.ndarray,
     target: np.ndarray,
     days: np.ndarray,
-    draws: int = 1000,
+    draws: int = 100,
     seed: int = SEED,
 ) -> tuple[float, float]:
     """Percentile CI from resampling whole day clusters, keeping within-day rows together."""

@@ -41,3 +41,7 @@ as on A and at least 0.02, with its confidence interval above zero; net on A als
 ## Trials and outcomes
 Two horizons: two counted trials (366 and 367). A pass makes the feature set eligible as a filter in the framework and for a Sandbox shadow ledger, judged alone on 60 trades; never real money from a replay.
 A fail retires it as tested: nothing is tuned and re-run. Either way the IC table by leader and time of day is published in plain words, because which leaders matter is the finding.
+
+## Addendum 2 December 2026 (owner: "100 draws, run today")
+The first run (30 Nov) was lost: output was buffered and the PC shut down at 16:00 before the run ended (about 4 hours, no result seen). A second start on 1 Dec was also cut by the shutdown after printing only the 5-minute window A figure (IC 0.04647, CI 0.04356 to 0.04920, 1000 draws). Full bootstrap needs more than 10 hours.
+Registered change, made before any window B result has been seen: the day-cluster bootstrap uses 100 draws instead of 1000, for the confidence ranges only. A 95 percent range from 100 draws is coarser (the 2.5th and 97.5th percentiles rest on 2 to 3 draws), so a pass line that depends on the CI lower bound is read as approximate; no other setting, feature, threshold or pass line changes, and the run is unbuffered. The window A 5-minute figure above was seen before this change and is not a pass or fail input (it is the in-sample window).
