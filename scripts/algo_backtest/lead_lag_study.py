@@ -192,7 +192,7 @@ def round_trip_charges(turn_value: float, multiplier: float = 1.0) -> float:
     return leg_charges(turn_value, "buy", multiplier) + leg_charges(turn_value, "sell", multiplier)
 
 
-def trade_simulation(
+def trade_simulation_reference(
     frame: pd.DataFrame,
     prediction: np.ndarray,
     horizon: int,
@@ -267,6 +267,94 @@ def trade_simulation(
                 }
             )
             i = j + 1
+    return pd.DataFrame(
+        trades,
+        columns=[
+            "stock",
+            "day",
+            "entry_time",
+            "exit_time",
+            "side",
+            "quantity",
+            "gross",
+            "charges",
+            "net",
+        ],
+    )
+
+
+def trade_simulation(
+    frame: pd.DataFrame,
+    prediction: np.ndarray,
+    horizon: int,
+    threshold: float,
+    charge_multiplier: float = 1.0,
+    random_signs: np.ndarray | None = None,
+) -> pd.DataFrame:
+    """Same trades as trade_simulation_reference (pinned equal by a test), on numpy arrays.
+
+    One stock position at a time; fills at bar close with adverse 0.03 percent slippage a side.
+    Added 4 Dec 2026 only to make the run finish: the reference rescans the frame for every row.
+    """
+    data = frame.reset_index(drop=True).copy()
+    data["_pred"] = np.asarray(prediction)
+    if random_signs is not None:
+        data["_side"] = np.asarray(random_signs, dtype=int)
+    else:
+        data["_side"] = np.sign(data["_pred"]).astype(int)
+    lo = pd.Timestamp("2000-01-01 09:30").value % 86_400_000_000_000
+    hi = pd.Timestamp("2000-01-01 15:00").value % 86_400_000_000_000
+    day_ns = 86_400_000_000_000
+    horizon_ns = int(horizon) * 60_000_000_000
+    latest_off = (15 * 60 + 15) * 60_000_000_000
+    trades = []
+    for stock, sf in data.groupby("stock", sort=False):
+        sf = sf.sort_values("timestamp").reset_index(drop=True)
+        ts = sf["timestamp"].to_numpy("datetime64[ns]").astype(np.int64)
+        dy = pd.to_datetime(sf["day"]).to_numpy("datetime64[ns]").astype(np.int64)
+        close = sf["close"].to_numpy(float)
+        pred = sf["_pred"].to_numpy(float)
+        side_arr = sf["_side"].to_numpy(int)
+        tod = ts % day_ns
+        ok = (tod >= lo) & (tod <= hi) & (np.abs(pred) > threshold) & (side_arr != 0)
+        cand = np.flatnonzero(ok)
+        n = len(sf)
+        k = 0
+        while k < len(cand):
+            i = int(cand[k])
+            desired = ts[i] + horizon_ns
+            exit_ts = min(desired, dy[i] + latest_off)
+            last = int(np.searchsorted(ts, exit_ts, side="right")) - 1
+            if last <= i:
+                k += 1
+                continue
+            pos = int(np.searchsorted(ts, exit_ts, side="left"))
+            j = pos if (pos > i and pos < n and ts[pos] == exit_ts) else last
+            side = int(side_arr[i])
+            entry = float(close[i])
+            exit_price = float(close[j])
+            qty = max(1, int(CAPITAL // entry))
+            fill_in = entry * (1.0 + 0.0003 * side)
+            fill_out = exit_price * (1.0 - 0.0003 * side)
+            gross = (fill_out - fill_in) * qty * side
+            entry_side, exit_side = ("buy", "sell") if side > 0 else ("sell", "buy")
+            charge = leg_charges(qty * fill_in, entry_side, charge_multiplier) + leg_charges(
+                qty * fill_out, exit_side, charge_multiplier
+            )
+            trades.append(
+                {
+                    "stock": stock,
+                    "day": pd.Timestamp(dy[i]),
+                    "entry_time": pd.Timestamp(ts[i]),
+                    "exit_time": pd.Timestamp(ts[j]),
+                    "side": side,
+                    "quantity": qty,
+                    "gross": gross,
+                    "charges": charge,
+                    "net": gross - charge,
+                }
+            )
+            k = int(np.searchsorted(cand, j + 1, side="left"))
     return pd.DataFrame(
         trades,
         columns=[

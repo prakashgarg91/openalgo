@@ -11,6 +11,7 @@ from scripts.algo_backtest.lead_lag_study import (
     ridge_fit,
     round_trip_charges,
     trade_simulation,
+    trade_simulation_reference,
 )
 
 
@@ -128,3 +129,29 @@ def test_trade_simulation_holds_for_horizon_without_overlapping_positions():
     assert len(trades) >= 2
     assert trades.iloc[0].exit_time - trades.iloc[0].entry_time == pd.Timedelta(minutes=5)
     assert trades.iloc[1].entry_time > trades.iloc[0].exit_time
+
+
+def test_fast_trade_simulation_equals_the_reference_on_random_data():
+    rng = np.random.default_rng(7)
+    rows = []
+    for stock in ("AAA", "BBB"):
+        price = 100.0
+        for d in pd.bdate_range("2024-03-04", periods=6):
+            for m in range(375):
+                if rng.random() < 0.03:
+                    continue
+                price *= 1 + rng.normal(0, 0.0005)
+                ts = pd.Timestamp(d) + pd.Timedelta(hours=9, minutes=15 + m)
+                rows.append({"stock": stock, "timestamp": ts, "day": pd.Timestamp(d), "close": price})
+    frame = pd.DataFrame(rows)
+    pred = rng.normal(0, 1, len(frame))
+    for horizon in (5, 15):
+        for mult in (1.0, 2.0):
+            a = trade_simulation(frame, pred, horizon, 1.5, mult)
+            b = trade_simulation_reference(frame, pred, horizon, 1.5, mult)
+            pd.testing.assert_frame_equal(a.reset_index(drop=True), b.reset_index(drop=True))
+    signs = rng.choice(np.array([-1, 1]), len(frame))
+    a = trade_simulation(frame, pred, 5, 1.5, 1.0, random_signs=signs)
+    b = trade_simulation_reference(frame, pred, 5, 1.5, 1.0, random_signs=signs)
+    pd.testing.assert_frame_equal(a.reset_index(drop=True), b.reset_index(drop=True))
+    assert len(a) > 10
