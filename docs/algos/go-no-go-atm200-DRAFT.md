@@ -29,6 +29,10 @@ owner's; this file states the evidence and a recommendation.
 
 | 4 | 30 Nov 10:16 | none | ENTRY FAILED: the hedge limit buy (44.65, the ask) did not fill and was cancelled; nothing was open | no trade, no cost |
 
+| 5 | 3 Dec 10:16 (sold 25600CE 211.70, bought 25800CE 119.70, credit 92.0) | 4 Dec 15:00 | time (target and stop not reached; the spread was Rs 985 to Rs 2,340 gross down during 4 Dec) | exit value 121.95 points, gross Rs -1,947, net Rs -2,094 after charges |
+
+Trade 5 is the first entry and exit with the marketable-limit fix and auto-unwind live: both legs filled at once, the exit ran on time, no alert beyond the normal ones. Counted ledger after trade 5: 3 closed trades, cumulative net Rs -6,867, 0 of the 10 net-positive trades the budget raise needs; no machinery failure since the fix (the 27 and 30 Nov failures are before it and still count as failures for the owner's condition). 1 Dec was a correct expiry-day skip; 2 Dec was missed (PC off after about 09:35, not a bot fault).
+
 Cause of both failed entries (27 and 30 Nov), found 30 Nov: limit orders at the bid/ask touch do not fill in Sandbox when the
 last traded price is outside the touch. Fixed 30 Nov (marketable limits: sell at the lower of bid and last, buy at the
 higher of ask and last), plus an optional automatic unwind of a lone hedge. Both count as execution failures for the
