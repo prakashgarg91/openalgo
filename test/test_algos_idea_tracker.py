@@ -6,7 +6,7 @@ import pytest
 
 from services.algos import idea_tracker as tracker
 from services.algos import registry as reg
-from test.test_algos_registry_api import client, draft  # noqa: F401  (fixture reuse)
+from test_algos_registry_api import client, draft  # noqa: F401  (fixture reuse)
 
 
 def test_the_hurdle_grows_with_the_number_of_ideas_tried():

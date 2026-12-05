@@ -20,7 +20,7 @@ from services.algos import eod_screen as es  # noqa: E402
 from services.algos import nse_lots  # noqa: E402
 
 DATA_REPO = Path("D:/Github/openalgo-data")
-REPLAY_FILE = Path("D:/Github/openalgo-cloud/scripts/algo_backtest/zen_structure_replay.py")
+REPLAY_FILE = Path(__file__).resolve().with_name("zen_structure_replay.py")
 _spec = importlib.util.spec_from_file_location("zen_structure_replay", REPLAY_FILE)
 zsr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(zsr)
