@@ -169,11 +169,15 @@ def test_the_recovery_path_does_not_raise_a_second_error_of_its_own(fresh_db, mo
         def filter_by(**_kwargs):
             raise RuntimeError("revocation check failed")
 
-    monkeypatch.setattr(auth_db.Auth, "query", Boom)
+    # Scoped, so the real query is back before fresh_db's teardown deletes rows:
+    # the conftest autouse fixtures create monkeypatch first, so its own undo
+    # would run only after fresh_db's teardown.
+    with monkeypatch.context() as patch:
+        patch.setattr(auth_db.Auth, "query", Boom)
 
-    # The assertion is simply that nothing escapes: this used to raise
-    # KeyError out of the function and into /quotes.
-    result = auth_db.get_auth_token_broker("any-api-key")
+        # The assertion is simply that nothing escapes: this used to raise
+        # KeyError out of the function and into /quotes.
+        result = auth_db.get_auth_token_broker("any-api-key")
 
     assert isinstance(result, tuple)
 

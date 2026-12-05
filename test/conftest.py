@@ -13,6 +13,21 @@ import pytest
 
 os.environ.setdefault("API_KEY_PEPPER", "0" * 64)
 os.environ.setdefault("APP_KEY", "test-only-app-key")
+# LiteLLM downloads its newest model map at import unless told to use the copy
+# pinned with the package. The live map changes under the suite (a new
+# non-tool model once made the ChatGPT catalogue tests fail overnight), so the
+# tests read the pinned one.
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+
+# The sandbox bots refuse to place anything unless the machine clock is on
+# India time, as the operator's own machine is. Run the suite on that clock so
+# a CI box or cloud runner on UTC tests the same behaviour.
+if not os.environ.get("TZ"):
+    import time
+
+    os.environ["TZ"] = "Asia/Kolkata"
+    if hasattr(time, "tzset"):
+        time.tzset()
 
 # Neutralise dotenv before anything can call it.
 #
@@ -58,12 +73,20 @@ os.environ["LOG_DIR"] = "log/test"
 # operator API key and timed terminal interaction; their ``test_*`` helpers take
 # ordinary arguments rather than fixtures.
 #
+# test_mstock.py needs a live mstock session and places a real MARKET order
+# through whatever server is up on 127.0.0.1:5000; test_rate_limits_mock.py and
+# the two Telegram scripts take plain arguments or need a bot token.
+#
 # Keep the scripts runnable directly while preventing collection from starting
 # external services or misclassifying their function parameters as fixtures.
 collect_ignore = [
     "test_bot_web.py",
     "test_websocket.py",
     "test_websocket_service.py",
+    "test_mstock.py",
+    "test_rate_limits_mock.py",
+    "test_telegram_bot.py",
+    "test_telegram_charts.py",
 ]
 
 

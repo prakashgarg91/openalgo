@@ -104,8 +104,11 @@ def _script():
     return mod
 
 
-def test_second_run_is_refused_in_words():
+def test_second_run_is_refused_in_words(tmp_path, monkeypatch):
     mod = _script()
+    # The real screen has since been run and its marker committed, so point the
+    # marker at a path that does not exist to test the not-yet-run case.
+    monkeypatch.setattr(mod, "RUN_MARKER", tmp_path / "not-run-yet.txt")
     assert mod.refusal(date(2026, 11, 2), report_exists=False, marker_committed=False) is None
     for kwargs in (
         {"report_exists": True, "marker_committed": False},
