@@ -1,0 +1,19 @@
+{
+  "entry_date": "2026-11-17",
+  "entry_time": "2026-11-17 11:57",
+  "expiry": "2026-11-23",
+  "exit_session": "2026-11-18",
+  "sold": "NIFTY23NOV2625500CE",
+  "long": "NIFTY23NOV2625700CE",
+  "sold_strike": 25500,
+  "bought_strike": 25700,
+  "quantity": 65,
+  "entry_ltp_credit": 89.85000000000001,
+  "vix_prev": 15.68,
+  "note": "",
+  "sell_at": 200.55,
+  "buy_at": 111.35,
+  "status": "no_hedge",
+  "inflight": null,
+  "reconcile_note": "Reconciled the bought call (entry) (order 26111743042360): cancelled, 0 of 65 filled at 0.00. Held: sold call 0, bought call 0. At 2026-11-17 11:57."
+}

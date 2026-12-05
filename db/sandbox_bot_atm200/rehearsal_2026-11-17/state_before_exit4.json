@@ -1,0 +1,22 @@
+{
+  "entry_date": "2026-11-17",
+  "entry_time": "2026-11-17 11:58",
+  "expiry": "2026-11-23",
+  "exit_session": "2026-11-18",
+  "sold": "NIFTY23NOV2625500CE",
+  "long": "NIFTY23NOV2625700CE",
+  "sold_strike": 25500,
+  "bought_strike": 25700,
+  "quantity": 65,
+  "entry_ltp_credit": 88.15,
+  "vix_prev": 15.68,
+  "note": "",
+  "sell_at": 196.95,
+  "buy_at": 109.0,
+  "status": "no_hedge",
+  "inflight": null,
+  "exit_reason": "target",
+  "exit_value_quote": 1.0,
+  "exit_note": "",
+  "exit_decided": "2026-11-17T11:58:15.612431"
+}

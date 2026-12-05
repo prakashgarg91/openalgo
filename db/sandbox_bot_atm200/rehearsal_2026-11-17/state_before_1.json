@@ -1,0 +1,44 @@
+{
+  "entry_date": "2026-11-17",
+  "entry_time": "2026-11-17 11:55",
+  "expiry": "2026-11-23",
+  "exit_session": "2026-11-18",
+  "sold": "NIFTY23NOV2625450CE",
+  "long": "NIFTY23NOV2625650CE",
+  "sold_strike": 25450,
+  "bought_strike": 25650,
+  "quantity": 65,
+  "entry_ltp_credit": 93.75000000000001,
+  "vix_prev": 15.68,
+  "note": "Closed by a person with the flatten command. Not written to trades.csv, so its result is not booked.",
+  "sell_at": 214.0,
+  "buy_at": 121.25,
+  "status": "flattened_by_person",
+  "hedge_fill": {
+    "orderid": "26111742952803",
+    "price": 121.05,
+    "quantity": 65
+  },
+  "short_fill": {
+    "orderid": "26111742953192",
+    "price": 219.45,
+    "quantity": 65
+  },
+  "credit_points": 98.39999999999999,
+  "flattened_at": "2026-11-17 11:55",
+  "flatten_held": {
+    "sold": -65,
+    "long": 65
+  },
+  "flatten_buyback_fill": {
+    "orderid": "26111742953793",
+    "price": 220.3,
+    "quantity": 65
+  },
+  "flatten_sell_hedge_fill": {
+    "orderid": "26111742953926",
+    "price": 124.75,
+    "quantity": 65
+  },
+  "inflight": null
+}

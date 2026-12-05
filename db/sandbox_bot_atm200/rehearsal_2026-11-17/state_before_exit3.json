@@ -1,0 +1,47 @@
+{
+  "entry_date": "2026-11-17",
+  "entry_time": "2026-11-17 11:59",
+  "expiry": "2026-11-23",
+  "exit_session": "2026-11-18",
+  "sold": "NIFTY23NOV2625500CE",
+  "long": "NIFTY23NOV2625700CE",
+  "sold_strike": 25500,
+  "bought_strike": 25700,
+  "quantity": 65,
+  "entry_ltp_credit": 89.1,
+  "vix_prev": 15.68,
+  "note": "",
+  "sell_at": 201.4,
+  "buy_at": 112.65,
+  "status": "closed",
+  "hedge_fill": {
+    "orderid": "26111743159505",
+    "price": 112.6,
+    "quantity": 65
+  },
+  "short_fill": {
+    "orderid": "26111743167502",
+    "price": 201.9,
+    "quantity": 65
+  },
+  "credit_points": 89.30000000000001,
+  "inflight": null,
+  "exit_reason": "target",
+  "exit_value_quote": 1.0,
+  "exit_note": "",
+  "exit_decided": "2026-11-17T11:59:19.095117",
+  "buyback_fill": {
+    "orderid": "26111743167638",
+    "price": 202.25,
+    "quantity": 65
+  },
+  "sell_hedge_fill": {
+    "orderid": "26111743167770",
+    "price": 112.5,
+    "quantity": 65
+  },
+  "reconcile_note": "Reconciled the sale of the bought call (order 26111743167770): complete, 65 of 65 filled at 112.50. Held: sold call 0, bought call 0. At 2026-11-17 11:59.",
+  "exit_value_points": 89.75,
+  "gross_rupees": -29.24999999999926,
+  "exit_time": "2026-11-17 11:59"
+}
