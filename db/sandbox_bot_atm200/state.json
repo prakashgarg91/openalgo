@@ -1,47 +1,30 @@
 {
-  "entry_date": "2026-12-03",
-  "entry_time": "2026-12-03 10:16",
+  "entry_date": "2026-12-07",
+  "entry_time": "2026-12-07 10:16",
   "expiry": "2026-12-08",
-  "exit_session": "2026-12-04",
-  "sold": "NIFTY08DEC2625600CE",
-  "long": "NIFTY08DEC2625800CE",
-  "sold_strike": 25600,
-  "bought_strike": 25800,
+  "exit_session": "2026-12-08",
+  "sold": "NIFTY08DEC2625700CE",
+  "long": "NIFTY08DEC2625900CE",
+  "sold_strike": 25700,
+  "bought_strike": 25900,
   "quantity": 65,
-  "entry_ltp_credit": 91.99999999999999,
-  "vix_prev": 15.7725,
-  "vix_prev_date": "2026-12-01",
+  "entry_ltp_credit": 78.80000000000001,
+  "vix_prev": 15.06,
+  "vix_prev_date": "2026-12-04",
   "note": "",
-  "sell_at": 211.7,
-  "buy_at": 120.0,
-  "status": "closed",
+  "sell_at": 119.7,
+  "buy_at": 40.9,
+  "status": "open",
   "hedge_fill": {
-    "orderid": "26120336963645",
-    "price": 119.7,
+    "orderid": "26120736962716",
+    "price": 40.9,
     "quantity": 65
   },
   "short_fill": {
-    "orderid": "26120336964042",
-    "price": 211.7,
+    "orderid": "26120736962860",
+    "price": 119.7,
     "quantity": 65
   },
-  "credit_points": 91.99999999999999,
-  "inflight": null,
-  "exit_reason": "time",
-  "exit_value_quote": 120.80000000000001,
-  "exit_note": "",
-  "exit_decided": "2026-12-04 15:00",
-  "buyback_fill": {
-    "orderid": "26120454002218",
-    "price": 248.5,
-    "quantity": 65
-  },
-  "sell_hedge_fill": {
-    "orderid": "26120454003101",
-    "price": 126.55,
-    "quantity": 65
-  },
-  "exit_time": "2026-12-04 15:00",
-  "exit_value_points": 121.95,
-  "gross_rupees": -1946.7500000000011
+  "credit_points": 78.80000000000001,
+  "inflight": null
 }
