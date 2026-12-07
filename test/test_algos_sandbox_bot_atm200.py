@@ -891,3 +891,23 @@ def test_an_exit_order_found_cancelled_and_unfilled_stops_and_is_not_sent_again(
     assert b.check_spread(datetime(2026, 11, 9, 11, 20), set())["status"] == "needs_attention"
     assert b.check_spread(datetime(2026, 11, 9, 11, 25), set())["status"] == "needs_attention"
     assert len(placed(api)) == sent and len(notes) == alerts
+
+
+def test_nothing_rests_at_the_broker_so_the_stop_needs_the_five_minute_check(tmp_path):
+    """Pins the 7 Dec 2026 finding (docs/algos/broker-side-stop-check-2026-12-07.md).
+
+    The bot sends only LIMIT entries and MARKET exits. No SL, SL-M or GTT order is left resting, so
+    when the price passes the stop and no check runs (PC off, task missed), nothing closes the spread.
+    A broker-side backstop is a deliberate change: it must be registered and this test updated with it.
+    """
+    api = FakeApi()
+    b = bot(tmp_path, api)
+    b.enter_spread(EXPIRY, NOW, set(), FRESH_VIX)
+    assert {o["pricetype"] for o in placed(api)} == {"LIMIT"}
+    assert not any("gtt" in path.lower() for path, _ in api.calls)
+    api.ltp = {SOLD: 40.0, LONG: 4.0}  # value 36.0 is past the 33.75 stop
+    assert b.state()["status"] == "open" and len(placed(api)) == 2  # no check ran, nothing moved
+    done = b.check_spread(ENTRY_SESSION_1100, set())
+    assert done["exit_reason"] == "stop"
+    assert {o["pricetype"] for o in placed(api)[2:]} == {"MARKET"}
+    assert not any("gtt" in path.lower() for path, _ in api.calls)
