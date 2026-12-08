@@ -27,6 +27,8 @@ down (frozen) before it was run. Scripts were run on a cloud copy of openalgo-da
 | chatgpt/chatgpt-review-29nov.md | ChatGPT second opinion and the check of its points against the code |
 | call-spread-rerun/ | 27 Nov rebuild of the ATM 200-wide call spread backtest from raw candles (independent trades) |
 
+The two CSV outputs (regime/daily_returns.csv, call-spread-rerun/atm200_independent_trades.csv) are ignored by this repo's .gitignore; they are kept in trading-rex-ai under docs/research/2026-11-29-claude-review/.
+
 ## Next tests (none started; each needs a frozen registration first)
 1. Static mix 50% Nifty / 20% gold / 20% global equity / 10% debt, against the half-and-half hold (proxies: ES_F x USDINR
    for global equity from openalgo-data context; debt at an assumed fixed rate unless real data is added).
