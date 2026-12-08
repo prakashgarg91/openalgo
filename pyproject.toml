@@ -196,6 +196,7 @@ exclude = [
     "db",
     "log",
     "strategies",
+    "docs/algos/research-*",
 ]
 
 [tool.ruff.lint]

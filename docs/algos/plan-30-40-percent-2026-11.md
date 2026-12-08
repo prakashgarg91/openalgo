@@ -148,3 +148,22 @@ Weeks 7–12: continue forward observation. Only consider a tiny manual cash pil
 | 1 Jan 2015 to 30 Nov 2026 (the earliest the tool holds) | 278.8 percent | 12.1 percent (10.2) | -23.6 percent | 1.09 | 1.55 |
 Reading: a do-nothing 60/40 equity and gold hold beat everything built in this project (the ETF rotation rules at 6.8 percent, the spread rules, the vendor copies) and beat Nifty, with a smaller fall than Nifty. Caveats, plainly: the window includes a strong gold run (2024 to 2026) that may not repeat; returns are price-only, before tax and before the cost of rebalancing; a 24 percent fall is a real possibility. It supports a planning range of about 8 to 12 percent a year for a passive equity-and-gold base, above Astra's 6 to 10 percent but with the same drawdown warning; it does NOT support 30 percent. The app's own Algos page agrees on the active side: Zen, Mirror Zen, Calm Condor and Morning Gap Fade all lost after costs in its tests.
 Next with the app's tools: the SIP Backtester (monthly buys, XIRR) for the passive-income path, and the Portfolio Analyzer once real holdings exist.
+
+## Round 5: Claude research of 27 to 29 Nov 2026, saved 8 Dec 2026 (files in [research-2026-11-29/](research-2026-11-29/README.md))
+Research and backtests only; frozen plans before each run; trials logged as 372 to 381 in TRIAL_REGISTER.md.
+- ETF core: the 126-day dual-momentum rotation made 8.6 percent a year after tax over 2008 to Oct 2026 (deepest fall
+  -40 percent); a plain half Nifty, half gold hold rebalanced yearly made 12.1 percent after tax (deepest fall -22
+  percent). Monthly t of the rotation over the hold -0.57. This agrees with Round 4: the core should be a plain
+  equity-and-gold hold, not the rotation.
+- Market-condition detection (jump model, HMM, walk-forward 2011 to 2026) and the trend / India VIX / futures OI
+  regime switcher (2018 to 2026) reduce the deepest fall but add no return; the switcher's gain is almost all 2020.
+  Do not build condition-switching on top of them.
+- ChatGPT (GPT-6.2) second opinion agreed and suggested the next tests below.
+
+### Added to the plan (each needs a frozen registration and the owner's go before it is run)
+1. Static core mix 50 Nifty / 20 gold / 20 global equity / 10 debt against the half-and-half hold.
+2. Stock momentum in the style of Nifty200 Momentum 30 (top 30 of Nifty 200 by volatility-adjusted 6 and 12 month
+   returns, rebalanced every 6 months). Needs NSE equity history downloaded on the desktop first.
+3. FII positioning from NSE participant-wise OI, after the owner runs
+   research-2026-11-29/data/get_participant_oi.py and pushes the output to openalgo-data.
+Planning range unchanged: 10 to 15 percent a year with falls near 20 to 25 percent; 30 to 40 percent is not supported.
