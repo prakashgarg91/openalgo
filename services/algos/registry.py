@@ -26,11 +26,11 @@ from utils.logging import get_logger
 logger = get_logger(__name__)
 MAX_TRIALS_PER_REGISTRATION = 100
 
-#: Trials already counted in docs/algos/TRIAL_REGISTER.md, up to trial 371 (4 Dec 2026, the Rs 1,000
-#: target with a Rs 1,000 stop). Raise it whenever a hand-kept entry is added there; a test checks the two
+#: Trials already counted in docs/algos/TRIAL_REGISTER.md, up to trial 381 (the 27-29 Nov 2026 regime,
+#: ETF momentum and regime-detection research, logged 8 Dec 2026). Raise it whenever a hand-kept entry is added there; a test checks the two
 #: agree. A higher count only makes the pass bar of the next registration stricter. Every registration
 #: adds its own on top.
-SEED_TRIALS = 371
+SEED_TRIALS = 381
 SIGNIFICANCE = 0.025
 BUILDER_TRIALS_FILE = "builder_trials.json"
 #: Months whose single idea slot is already taken by a registration made outside the builder.
