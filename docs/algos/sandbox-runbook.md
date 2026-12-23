@@ -6,6 +6,7 @@ For the trader running the bot on the PC. It places orders only in OpenAlgo's **
 
 - **10:16 (weekdays): entry.** The bot checks the India VIX gate and the expiry window. If both pass, it buys the bought call first (the hedge), then sells the sold call once the hedge has filled. If the day is skipped, it writes that down and does nothing more today.
 - **Every 5 minutes, 09:20 to 15:25 (weekdays): check.** It confirms both legs are still held, settles any order whose reply was lost, then applies the exit rules: target, stop, or the time exit at the **15:00 check on the session after entry**. The buy-back of the sold call is always sent before the sale of the hedge.
+- **Every 5 minutes, 09:32 to 15:32 (weekdays): watchdog.** It places nothing. When a trade is held and no check has succeeded for more than 10 minutes (the task stopped, OpenAlgo hung, or every check is refused), it sends a Telegram alert and writes an AI fix request to the Relay inbox (`ATM200_AI_INBOX`, default `D:\Github\Relay\duet-inbox\openalgo`), once a day. A check or entry that crashes does the same at once. Install the task once with `scripts\algo_backtest\windows\install_atm200_watchdog_task.cmd`. It runs on the same PC, so it cannot report the PC being off.
 - **Trades** go to `db\sandbox_bot_atm200\trades.csv`, one row per closed trade. The current state is `db\sandbox_bot_atm200\state.json`.
 
 Commands (run from the repository folder with `uv run python scripts/algo_backtest/sandbox_bot_atm200.py ...`):

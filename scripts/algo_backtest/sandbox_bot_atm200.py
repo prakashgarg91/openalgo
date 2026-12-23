@@ -12,6 +12,7 @@ Usage:
     uv run python scripts/algo_backtest/sandbox_bot_atm200.py status              # the recorded trade
     uv run python scripts/algo_backtest/sandbox_bot_atm200.py flatten --yes       # by hand, after a stuck trade
     uv run python scripts/algo_backtest/sandbox_bot_atm200.py entry --auto-unwind  # also close a lone hedge at once
+    uv run python scripts/algo_backtest/sandbox_bot_atm200.py watchdog             # every 5 minutes, 2 minutes after check
 
 flatten reads the account, buys back the call if it is held short and sells the hedge if it is held
 long, at market, in analyzer mode only. It books nothing to trades.csv.
@@ -21,6 +22,11 @@ fill after its cancel, the bot settles that cancelled order against the order bo
 that raced the cancel is seen and the trade stands open), then sells what the account holds at
 market and books nothing to trades.csv. Without the flag the hedge is left for a person, as before.
 The flag works together with --drill.
+
+watchdog places nothing. When a trade is held and no check has succeeded for more than 10 minutes, it
+sends a Telegram alert and writes an AI request card to ATM200_AI_INBOX (default the Relay inbox
+D:/Github/Relay/duet-inbox/openalgo), once a day. A check or entry that crashes does the same at once.
+See services/algos/atm200_watchdog.py.
 """
 
 import json
@@ -39,6 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atm200_signal_log as signal_log  # noqa: E402
 import sandbox_bot as s3n  # noqa: E402  (Api, holidays and nearest_expiry, shared with the S3n runner)
 
+from services.algos import atm200_watchdog as watchdog  # noqa: E402
 from services.algos import forward_alerts as fa  # noqa: E402
 from services.algos import sandbox_bot as sb  # noqa: E402
 from services.algos import sandbox_bot_atm200 as bot_mod  # noqa: E402
@@ -93,6 +100,60 @@ def failure_alert(command: str, why: BaseException, prefix: str = "Sandbox") -> 
     )
 
 
+def record_run(
+    state_path: Path, command: str, result: str, dry: bool, error: BaseException | None = None
+) -> dict | None:
+    """Write last_check.json beside the state after a real check or entry, for the watchdog to read."""
+    if dry or command not in ("check", "entry"):
+        return None
+    path = state_path.parent / "last_check.json"
+    beat = watchdog.heartbeat(datetime.now(), command, result, error, watchdog.read_json(path))
+    try:
+        watchdog.write_json(path, beat)
+    except OSError:
+        pass
+    return beat
+
+
+def report_crash(state_path: Path, command: str, beat: dict, prefix: str) -> bool:
+    """A crashed check or entry is a code issue: alert once a day and write the AI request card."""
+    state = watchdog.read_json(state_path) or {}
+    return watchdog.report_once(
+        datetime.now(),
+        f"{command}-crash",
+        f"the {command} run crashed ({beat.get('error', 'unknown error')})",
+        state,
+        beat,
+        state_path.parent / "watchdog_sent.json",
+        watchdog.inbox_dir(),
+        fa.notify,
+        prefix,
+    )
+
+
+def run_watchdog(state_path: Path, now: datetime, notify, prefix: str) -> int:
+    """Report a held trade whose check has stopped. Places nothing; exit code 0 either way."""
+    state = watchdog.read_json(state_path) or {}
+    beat = watchdog.read_json(state_path.parent / "last_check.json")
+    why = watchdog.stale_reason(now, state, beat)
+    if why is None:
+        print("watchdog: nothing to report")
+        return 0
+    sent = watchdog.report_once(
+        now,
+        "check-stopped",
+        why,
+        state,
+        beat,
+        state_path.parent / "watchdog_sent.json",
+        watchdog.inbox_dir(),
+        notify,
+        prefix,
+    )
+    print(f"watchdog: {why}" + ("" if sent else " (already reported today)"))
+    return 0
+
+
 def latest_vix(today: date) -> tuple[date, float] | None:
     """The previous session's India VIX close as (its date, close), or None if the file is missing."""
     path = Path(os.getenv("ATM200_VIX_CSV") or DEFAULT_VIX)
@@ -117,6 +178,8 @@ def main() -> int:
         recorded = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
         print(json.dumps(recorded, indent=2, default=str))
         return 0
+    if command == "watchdog":
+        return run_watchdog(state_path, datetime.now(), fa.notify, alert_prefix)
     if command not in ("entry", "check", "flatten"):
         print(__doc__)
         return 1
@@ -159,6 +222,7 @@ def main() -> int:
                 holidays = s3n.holidays(api, now.year)
                 result = bot.check_spread(now, holidays, dry)
         except sb.Refused as why:
+            record_run(state_path, command, "refused", dry)
             print(str(why))
             return 2
         except Exception as why:  # noqa: BLE001 - a network or other failure must alert, never end silently
@@ -167,8 +231,15 @@ def main() -> int:
                 failure_alert(command, why, "Sandbox DRILL" if drill else "Sandbox"),
                 alert_prefix,
             )
+            beat = record_run(state_path, command, "error", dry, why)
+            if beat is not None:
+                try:
+                    report_crash(state_path, command, beat, alert_prefix)
+                except Exception:  # noqa: BLE001 - the Telegram failure alert above has already gone
+                    pass
             print(f"{type(why).__name__}: {why}")
             return TRANSPORT_EXIT
+    record_run(state_path, command, "ok", dry)
     print(json.dumps(result, indent=2, default=str))
     return 0
 

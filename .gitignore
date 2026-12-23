@@ -156,6 +156,9 @@ db/algo_events.json
 db/forward_s3n/
 db/forward_shadow/
 db/sandbox_bot/
+# ATM 200 watchdog files (written on the PC every run)
+db/sandbox_bot_atm200*/last_check.json
+db/sandbox_bot_atm200*/watchdog_sent.json
 db/algo_registry/
 db/picker_history/
 db/pick_log/
